@@ -10,11 +10,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;700&family=Young+Serif&display=swap">
   <link rel="preload" as="image" href="img/toit-terrasse.jpg" fetchpriority="high">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=7">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <!-- From Uiverse.io by ashif_6672 - https://uiverse.io/ashif_6672/rare-bat-68
+       MIT License, Copyright (c) ashif_6672 (Ashif)
+       Filtre de grain partagé par les fonds .rh-grain et la carte .rh-carte -->
+  <svg class="rh-filtres" aria-hidden="true" focusable="false">
+    <filter id="rh-grain">
+      <feTurbulence type="turbulence" baseFrequency="0.9" numOctaves="2" seed="1" stitchTiles="stitch" result="turbulence"></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="30" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+  </svg>
 
   <!-- ============ EN-TÊTE ============ -->
   <header class="site-header" id="entete">
@@ -28,7 +38,7 @@
           <li><a href="#acces">Accès</a></li>
         </ul>
       </nav>
-      <a class="btn btn--small header-cta" href="#reserver"><span>Réserver</span></a>
+      <a class="btn btn--small header-cta" href="#reserver"><span class="btn-shine">Réserver</span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     </div>
   </header>
@@ -43,7 +53,7 @@
         <li><a href="#infos">Infos pratiques</a></li>
       </ul>
     </nav>
-    <a class="btn" href="#reserver"><span>Réserver ma chambre</span></a>
+    <a class="btn" href="#reserver"><span class="btn-shine">Réserver ma chambre</span></a>
   </div>
 
   <main id="contenu">
@@ -61,14 +71,15 @@
         </h1>
         <div class="hero__bas">
           <p class="hero__phrase">Six chambres, un toit-terrasse et le petit-déjeuner inclus, près de la plage d'Imourane.</p>
-          <a class="btn" href="#reserver"><span>Réserver ma chambre</span></a>
+          <a class="btn" href="#reserver"><span class="btn-shine">Réserver ma chambre</span></a>
         </div>
       </div>
       <p class="hero__photo-info">Le toit-terrasse de la maison</p>
     </section>
 
     <!-- ============ LA MAISON ============ -->
-    <section class="maison" id="maison" aria-labelledby="maison-titre">
+    <section class="maison a-grain" id="maison" aria-labelledby="maison-titre">
+      <div class="rh-grain rh-grain--maison" aria-hidden="true"></div>
       <div class="grid">
         <h2 id="maison-titre" class="maison__declaration" data-split>Une maison de six chambres entre Agadir et Taghazout. Le matin, le petit-déjeuner. Ensuite, l'océan. Au retour, le toit-terrasse.</h2>
 
@@ -90,6 +101,14 @@
           <li>Toit-terrasse</li>
           <li>Wi-Fi et parking gratuits</li>
         </ul>
+
+        <!-- From Uiverse.io by ashif_6672 - https://uiverse.io/ashif_6672/rare-bat-68
+             MIT License, Copyright (c) ashif_6672 (Ashif) -->
+        <div class="rh-carte" data-reveal="up">
+          <div class="rh-carte__fond" aria-hidden="true"></div>
+          <p class="rh-carte__titre">Petit-déjeuner<br>inclus</p>
+          <p class="rh-carte__desc">Servi chaque matin,<br>de 8h00 à 10h30.</p>
+        </div>
       </div>
     </section>
 
@@ -213,7 +232,8 @@
     </section>
 
     <!-- ============ BANDEAU DES LIEUX ============ -->
-    <div class="lieux" aria-hidden="true">
+    <div class="lieux a-grain" aria-hidden="true">
+      <div class="rh-grain rh-grain--lieux"></div>
       <div class="lieux__piste">
         <span>Tamraght</span><span>Plage d'Imourane</span><span>Devil's Rock</span><span>Taghazout</span><span>Agadir</span>
         <span>Tamraght</span><span>Plage d'Imourane</span><span>Devil's Rock</span><span>Taghazout</span><span>Agadir</span>
@@ -271,7 +291,8 @@
     </section>
 
     <!-- ============ RÉSERVATION ============ -->
-    <section class="reserver" id="reserver" aria-labelledby="reserver-titre">
+    <section class="reserver a-grain" id="reserver" aria-labelledby="reserver-titre">
+      <div class="rh-grain rh-grain--reserver" aria-hidden="true"></div>
       <div class="grid">
         <div class="reserver__aide">
           <h2 id="reserver-titre" class="reserver__titre" data-split>Réservez en direct</h2>
@@ -357,7 +378,7 @@
 
           <div class="resa__total" id="resa-total" aria-live="polite"></div>
 
-          <button class="btn btn--sombre resa__envoi" type="submit"><span>Envoyer ma demande</span></button>
+          <button class="btn resa__envoi" type="submit"><span class="btn-shine">Envoyer ma demande</span></button>
           <p class="resa__statut" id="resa-statut" role="status"></p>
         </form>
       </div>
@@ -385,7 +406,7 @@
         </ul>
       </nav>
       <div class="pied__col pied__cta">
-        <a class="btn" href="#reserver"><span>Réserver ma chambre</span></a>
+        <a class="btn" href="#reserver"><span class="btn-shine">Réserver ma chambre</span></a>
       </div>
     </div>
     <p class="pied__nom" aria-hidden="true" data-lettres>Rayan House</p>
@@ -394,7 +415,7 @@
     </div>
   </footer>
 
-  <script src="data.js" defer></script>
-  <script src="main.js" defer></script>
+  <script src="data.js?v=4" defer></script>
+  <script src="main.js?v=4" defer></script>
 </body>
 </html>
