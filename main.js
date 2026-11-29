@@ -9,21 +9,18 @@
   /* ======================================================
      1. Ouverture : démarre quand la photo du hero est prête
      ====================================================== */
+  // Le texte s'anime tout de suite ; la photo arrive en fondu quand elle est téléchargée,
+  // pour ne jamais faire attendre le visiteur sur une connexion lente.
   var heroImg = document.querySelector('.hero__media img');
-  var started = false;
-  function start() {
-    if (started) return;
-    started = true;
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { root.classList.add('is-ready'); });
-    });
+  if (heroImg && !heroImg.complete) {
+    heroImg.classList.add('is-attente');
+    var montrer = function () { heroImg.classList.remove('is-attente'); };
+    heroImg.addEventListener('load', montrer, { once: true });
+    heroImg.addEventListener('error', montrer, { once: true });
   }
-  if (!heroImg || heroImg.complete) start();
-  else {
-    heroImg.addEventListener('load', start, { once: true });
-    heroImg.addEventListener('error', start, { once: true });
-    setTimeout(start, 2500); // filet de sécurité sur connexion lente
-  }
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () { root.classList.add('is-ready'); });
+  });
 
   /* ======================================================
      2. Découpage des titres en mots, du pied de page en lettres
@@ -191,18 +188,46 @@
   }
 
   /* Prix dans la liste des chambres */
-  document.querySelectorAll('[data-prix]').forEach(function (el) {
-    var c = chambre(el.getAttribute('data-prix'));
-    if (c && typeof c.prix === 'number') el.textContent = money(c.prix);
-  });
+  function appliquerPrix() {
+    document.querySelectorAll('[data-prix]').forEach(function (el) {
+      var c = chambre(el.getAttribute('data-prix'));
+      if (c && typeof c.prix === 'number') el.textContent = money(c.prix);
+    });
+  }
+  appliquerPrix();
 
-  /* Nuits déjà prises, par chambre */
+  /* Nuits déjà prises, par chambre (data.js, puis remplacées par la base si Supabase est branché) */
   var pris = {};
-  DATA.chambres.forEach(function (c) { pris[c.id] = {}; });
-  (DATA.reservations || []).forEach(function (r) {
-    if (!pris[r.chambre]) pris[r.chambre] = {};
-    for (var d = parse(r.du); d < parse(r.au); d = addDays(d, 1)) pris[r.chambre][iso(d)] = true;
-  });
+  function construirePris(reservations) {
+    pris = {};
+    DATA.chambres.forEach(function (c) { pris[c.id] = {}; });
+    (reservations || []).forEach(function (r) {
+      if (!pris[r.chambre]) pris[r.chambre] = {};
+      for (var d = parse(r.du); d < parse(r.au); d = addDays(d, 1)) pris[r.chambre][iso(d)] = true;
+    });
+  }
+  construirePris(DATA.reservations);
+
+  /* Client Supabase (optionnel) : actif dès que l'URL et la clé publique sont renseignées dans data.js.
+     La bibliothèque n'est téléchargée que dans ce cas. */
+  var SB = DATA.supabase || {};
+  var base = null;
+  var baseCallbacks = [];
+  function quandBasePrete(fn) { if (base) fn(); else baseCallbacks.push(fn); }
+  if (SB.url && SB.cleAnon) {
+    var initBase = function () {
+      base = window.supabase.createClient(SB.url, SB.cleAnon);
+      baseCallbacks.splice(0).forEach(function (fn) { fn(); });
+    };
+    if (window.supabase && window.supabase.createClient) initBase();
+    else {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      s.onload = initBase;
+      s.onerror = function () { baseCallbacks.splice(0).forEach(function (fn) { fn(); }); }; // base reste null
+      document.head.appendChild(s);
+    }
+  }
   function nuitPrise(dateIso, idChambre) {
     if (idChambre) return !!(pris[idChambre] && pris[idChambre][dateIso]);
     // « Peu importe » : complet seulement si toutes les chambres sont prises
@@ -394,6 +419,31 @@
   if (mq.addEventListener) mq.addEventListener('change', function () { render(false); });
   render(false);
 
+  /* Tarifs et nuits occupées depuis la base (remplacent ceux de data.js) */
+  function chargerBase() {
+    quandBasePrete(function () {
+      if (!base) return;
+      Promise.all([
+        base.from('chambres').select('id, nom, prix').order('id'),
+        base.rpc('nuits_prises')
+      ]).then(function (res) {
+        var ch = res[0], np = res[1];
+        if (!ch.error && ch.data && ch.data.length) {
+          DATA.chambres = ch.data.map(function (c) {
+            return { id: c.id, nom: c.nom, prix: c.prix === null ? null : Number(c.prix) };
+          });
+          appliquerPrix();
+        }
+        if (!np.error && np.data) {
+          construirePris(np.data.map(function (r) { return { chambre: r.chambre_id, du: r.arrivee, au: r.depart }; }));
+        }
+        majTotal();
+        render(false);
+      }).catch(function () { /* hors ligne : on garde data.js */ });
+    });
+  }
+  if (SB.url && SB.cleAnon) chargerBase();
+
   /* Boutons « Choisir » de la liste des chambres */
   document.querySelectorAll('[data-chambre]').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -425,6 +475,19 @@
       }
     });
   });
+
+  function texteWhatsApp(d) {
+    var a = parse(d.arrivee), b = parse(d.depart);
+    return 'Bonjour, je souhaite réserver à Rayan House.\n' +
+      'Chambre : ' + d.chambre + '\n' +
+      'Arrivée : ' + fmtLong.format(a) + '\n' +
+      'Départ : ' + fmtLong.format(b) + ' (' + d.nuits + ' nuit' + (d.nuits > 1 ? 's' : '') + ')\n' +
+      'Personnes : ' + d.personnes + '\n' +
+      'Nom : ' + d.nom + '\nTéléphone : ' + d.telephone +
+      (d.email ? '\nE-mail : ' + d.email : '') +
+      (d.heure_arrivee ? '\nArrivée prévue : ' + d.heure_arrivee : '') +
+      (d.message ? '\n\n' + d.message : '');
+  }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -465,10 +528,73 @@
 
     var envoi = DATA.envoi || {};
     var bouton = form.querySelector('.resa__envoi');
+    var texteBouton = bouton.querySelector('span') || bouton;
+    function occupe(oui) {
+      bouton.disabled = oui;
+      texteBouton.textContent = oui ? 'Envoi…' : 'Envoyer ma demande';
+    }
+    function apresSucces() {
+      form.reset(); debut = fin = null; majChamps(); render(false);
+    }
 
+    // Piège à robots : champ invisible pour les humains
+    var piege = form.querySelector('[name="site_web"]');
+    if (piege && piege.value) { statut.textContent = 'Merci, votre demande est envoyée.'; return; }
+
+    /* 1. Backend Supabase */
+    if (SB.url && SB.cleAnon) {
+      occupe(true);
+      quandBasePrete(function () {
+        if (!base) {
+          statut.textContent = 'L\'envoi n\'a pas abouti. Vérifiez votre connexion et réessayez.';
+          occupe(false);
+          return;
+        }
+        base.rpc('creer_demande', {
+          p_chambre: c ? Number(c.id) : null,
+          p_arrivee: demande.arrivee,
+          p_depart: demande.depart,
+          p_personnes: Number(demande.personnes),
+          p_nom: demande.nom,
+          p_telephone: demande.telephone,
+          p_email: demande.email || null,
+          p_heure: demande.heure_arrivee || null,
+          p_message: demande.message || null
+        }).then(function (r) {
+          if (r.error) throw r.error;
+          statut.textContent = 'Merci ' + demande.nom + ', votre demande est bien enregistrée. Nous vous recontactons pour confirmer la réservation.';
+          // Bouton pour prévenir aussi l'hôte sur WhatsApp (utile tant que l'e-mail d'alerte n'est pas installé)
+          if (envoi.whatsapp) {
+            var lienWa = document.createElement('a');
+            lienWa.className = 'btn resa__wa';
+            lienWa.href = 'https://wa.me/' + envoi.whatsapp + '?text=' + encodeURIComponent(texteWhatsApp(demande));
+            lienWa.target = '_blank';
+            lienWa.rel = 'noopener';
+            lienWa.innerHTML = '<span>Prévenir aussi sur WhatsApp</span><span class="sr-only"> (nouvel onglet)</span>';
+            statut.appendChild(document.createElement('br'));
+            statut.appendChild(lienWa);
+          }
+          apresSucces();
+        }).catch(function (err) {
+          var m = (err && err.message) || '';
+          if (m.indexOf('INDISPONIBLE') > -1) {
+            statut.textContent = 'Ces dates viennent d\'être réservées pour cette chambre. Choisissez d\'autres dates, ou « Peu importe ».';
+            chargerBase();
+          } else if (m.indexOf('TROP_DE_DEMANDES') > -1) {
+            statut.textContent = 'Nous avons déjà reçu plusieurs demandes de votre part aujourd\'hui. Nous revenons vers vous.';
+          } else if (m.indexOf('_INVALIDE') > -1 || m.indexOf('SEJOUR_TROP_LONG') > -1) {
+            statut.textContent = 'Une information semble incorrecte (dates, nom ou téléphone). Vérifiez le formulaire. Séjour de 60 nuits au maximum.';
+          } else {
+            statut.textContent = 'L\'envoi n\'a pas abouti. Vérifiez votre connexion et réessayez.';
+          }
+        }).then(function () { occupe(false); });
+      });
+      return;
+    }
+
+    /* 2. Service de formulaire (Formspree, Web3Forms…) */
     if (envoi.endpoint) {
-      bouton.disabled = true;
-      bouton.textContent = 'Envoi…';
+      occupe(true);
       fetch(envoi.endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -476,27 +602,16 @@
       }).then(function (r) {
         if (!r.ok) throw new Error(r.status);
         statut.textContent = 'Merci ' + demande.nom + ', votre demande est envoyée. Nous vous recontactons pour confirmer la réservation.';
-        form.reset(); debut = fin = null; majChamps(); render(false);
+        apresSucces();
       }).catch(function () {
         statut.textContent = 'L\'envoi n\'a pas abouti. Vérifiez votre connexion et réessayez.';
-      }).then(function () {
-        bouton.disabled = false;
-        bouton.textContent = 'Envoyer ma demande';
-      });
+      }).then(function () { occupe(false); });
       return;
     }
 
+    /* 3. WhatsApp */
     if (envoi.whatsapp) {
-      var texte = 'Bonjour, je souhaite réserver à Rayan House.\n' +
-        'Chambre : ' + demande.chambre + '\n' +
-        'Arrivée : ' + fmtLong.format(debut) + '\n' +
-        'Départ : ' + fmtLong.format(fin) + ' (' + demande.nuits + ' nuit' + (demande.nuits > 1 ? 's' : '') + ')\n' +
-        'Personnes : ' + demande.personnes + '\n' +
-        'Nom : ' + demande.nom + '\nTéléphone : ' + demande.telephone +
-        (demande.email ? '\nE-mail : ' + demande.email : '') +
-        (demande.heure_arrivee ? '\nArrivée prévue : ' + demande.heure_arrivee : '') +
-        (demande.message ? '\n\n' + demande.message : '');
-      window.open('https://wa.me/' + envoi.whatsapp + '?text=' + encodeURIComponent(texte), '_blank', 'noopener');
+      window.open('https://wa.me/' + envoi.whatsapp + '?text=' + encodeURIComponent(texteWhatsApp(demande)), '_blank', 'noopener');
       statut.textContent = 'WhatsApp s\'ouvre avec votre demande. Il ne reste qu\'à l\'envoyer.';
       return;
     }

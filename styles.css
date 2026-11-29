@@ -4,6 +4,22 @@
    Mobile d'abord. Grille 4 / 8 / 12 colonnes.
    ========================================================== */
 
+/* Polices hébergées localement (licence OFL, voir fonts/LICENCES.md) */
+@font-face {
+  font-family: "Karla";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/karla-variable.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Young Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/young-serif-400.woff2") format("woff2");
+}
+
 :root {
   --nuit: #15120F;
   --brun: #34302B;
@@ -102,17 +118,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   cursor: pointer;
   transition: transform .15s ease, color .35s var(--ease);
 }
-.btn::before {
-  content: "";
-  position: absolute; inset: 0; z-index: -1;
-  background: var(--lin);
-  border-radius: inherit;
-  transform: translateY(101%);
-  transition: transform .45s var(--ease);
-}
-.btn:hover::before { transform: translateY(0); }
-.btn:active { transform: scale(.97); }
-.btn--small { min-height: 44px; padding: 0 20px; font-size: 1rem; }
 
 /* From Uiverse.io by neerajbaniwal - https://uiverse.io/neerajbaniwal/hungry-mule-59
    MIT License, Copyright (c) neerajbaniwal (Neeraj)
@@ -132,11 +137,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   -webkit-text-size-adjust: none;
   white-space: nowrap;
 }
-.btn--sombre .btn-shine { /* couleurs d'origine du composant */
-  --shine-a: #9f9f9f;
-  --shine-b: #fff;
-  --shine-c: #868686;
-}
 @keyframes btn-shine {
   0% { background-position: 0; }
   60% { background-position: 180px; }
@@ -145,8 +145,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 @media (prefers-reduced-motion: reduce) {
   .btn-shine { background: none; -webkit-text-fill-color: currentColor; }
 }
-.btn--sombre { background: var(--nuit); color: var(--lin); }
-.btn--sombre::before { background: var(--brun); }
 
 .lien {
   display: inline-block;
@@ -583,7 +581,17 @@ body.menu-ouvert .site-header { background: var(--nuit); transform: none; }
 .reserver__aide { grid-column: 1 / -1; }
 .reserver__titre { font-size: clamp(2.75rem, 1.4rem + 6vw, 7rem); line-height: .95; letter-spacing: -0.03em; }
 .reserver__aide p:not(.reserver__titre) { margin-top: 20px; font-size: var(--t-intro); max-width: 30ch; }
-.reserver__aide .reserver__note { font-size: 1rem; margin-top: 12px; }
+.reserver__aide p.reserver__note { font-size: 1rem; margin-top: 12px; }
+.reserver__aide p.reserver__tel { margin-top: 32px; font-size: 1rem; line-height: 1.8; }
+.reserver__numero {
+  display: inline-block;
+  font-weight: 700;
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.reserver__numero:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
 .resa { grid-column: 1 / -1; margin-top: 48px; }
 .resa__bloc { margin: 0 0 22px; padding: 0; border: 0; min-width: 0; }
@@ -615,8 +623,10 @@ body.menu-ouvert .site-header { background: var(--nuit); transform: none; }
 .resa__total dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; }
 .resa__total dd { margin: 0; text-align: right; font-weight: 700; }
 .resa__envoi { width: 100%; }
+.resa__piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .resa__statut { margin-top: 16px; padding: 14px 16px; background: var(--lin); border-radius: 12px; }
 .resa__statut:empty { display: none; }
+.resa__statut .resa__wa { margin-top: 14px; font-size: 16px; }
 @media (min-width: 768px) {
   .reserver { padding-block: 140px 160px; }
   .resa__duo { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--gouttiere); }
@@ -843,7 +853,7 @@ body.menu-ouvert .site-header { background: var(--nuit); transform: none; }
   --neu-survol: var(--sable);
 }
 
-.btn, .btn--small, .btn--sombre,
+.btn, .btn--small,
 .menu-toggle, .rooms__choix, .cal__nav button {
   color: var(--neu-texte);
   padding: 0.7em 1.7em;
@@ -856,7 +866,6 @@ body.menu-ouvert .site-header { background: var(--nuit); transform: none; }
   transition: all 0.3s;
   box-shadow: 6px 6px 12px var(--neu-ombre), -6px -6px 12px var(--neu-lumiere);
 }
-.btn::before { content: none; }
 .btn:hover, .menu-toggle:hover, .rooms__choix:hover, .cal__nav button:not(:disabled):hover {
   border: 1px solid var(--neu-survol);
   background: var(--neu-fond);
@@ -885,11 +894,12 @@ body.menu-ouvert .site-header { background: var(--nuit); transform: none; }
 @media (prefers-reduced-motion: no-preference) {
 
   /* Ouverture : la photo se resserre, les lignes du titre montent */
-  .js .hero__media img { transform: scale(1.18); transition: transform 2.2s var(--ease); }
-  .js .hero .ligne > span { transform: translateY(110%); transition: transform 1.1s var(--ease); }
-  .js .hero .ligne:nth-child(3) > span { transition-delay: .12s; }
-  .js .hero__bas { opacity: 0; transform: translateY(24px); transition: opacity .8s ease .55s, transform 1s var(--ease) .55s; }
-  .js .site-header { opacity: 0; transition: opacity .8s ease .7s, background-color .4s ease, transform .5s var(--ease); }
+  .js .hero__media img { transform: scale(1.18); transition: transform 2.2s var(--ease), opacity .7s ease; }
+  .js .hero__media img.is-attente { opacity: 0; }
+  .js .hero .ligne > span { transform: translateY(110%); transition: transform .9s var(--ease); }
+  .js .hero .ligne:nth-child(3) > span { transition-delay: .08s; }
+  .js .hero__bas { opacity: 0; transform: translateY(20px); transition: opacity .6s ease .3s, transform .8s var(--ease) .3s; }
+  .js .site-header { opacity: 0; transition: opacity .6s ease .2s, background-color .4s ease, transform .5s var(--ease); }
   .js.is-ready .hero__media img { transform: scale(1); }
   .js.is-ready .hero .ligne > span { transform: none; }
   .js.is-ready .hero__bas { opacity: 1; transform: none; }

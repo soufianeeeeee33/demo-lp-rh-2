@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -6,11 +6,21 @@
   <title>Rayan House Tamraght | Maison d'hôtes près d'Agadir</title>
   <meta name="description" content="Maison d'hôtes de 6 chambres à Tamraght : petit-déjeuner inclus, toit-terrasse, Wi-Fi et parking gratuits.">
   <meta name="theme-color" content="#15120F">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;700&family=Young+Serif&display=swap">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <!-- Aperçu du lien sur WhatsApp, Facebook… : remplacer [DOMAINE] par l'adresse du site une fois en ligne -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Rayan House">
+  <meta property="og:title" content="Rayan House Tamraght | Maison d'hôtes près d'Agadir">
+  <meta property="og:description" content="Maison d'hôtes de 6 chambres à Tamraght : petit-déjeuner inclus, toit-terrasse, Wi-Fi et parking gratuits.">
+  <meta property="og:image" content="https://[DOMAINE]/img/toit-terrasse.jpg">
+  <meta property="og:url" content="https://[DOMAINE]/">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Polices hébergées avec le site (plus de détour par Google Fonts) -->
+  <link rel="preload" as="font" type="font/woff2" href="fonts/young-serif-400.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/karla-variable.woff2" crossorigin>
   <link rel="preload" as="image" href="img/toit-terrasse.jpg" fetchpriority="high">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=11">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -84,15 +94,15 @@
         <h2 id="maison-titre" class="maison__declaration" data-split>Une maison de six chambres entre Agadir et Taghazout. Le matin, le petit-déjeuner. Ensuite, l'océan. Au retour, le toit-terrasse.</h2>
 
         <figure class="maison__photo maison__photo--a" data-reveal="clip">
-          <div class="cadre"><img src="img/salon.jpg" width="1024" height="767" loading="lazy" decoding="async" data-parallax="-0.08"
+          <div class="cadre"><img src="img/salon.jpg" width="1024" height="767" loading="lazy" fetchpriority="low" decoding="async" data-parallax="-0.08"
                alt="La pièce commune : banquette, grande plante, table et chaises sous des suspensions en osier."></div>
         </figure>
         <figure class="maison__photo maison__photo--b" data-reveal="clip">
-          <div class="cadre"><img src="img/entree.jpg" width="576" height="768" loading="lazy" decoding="async" data-parallax="0.1"
+          <div class="cadre"><img src="img/entree.jpg" width="576" height="768" loading="lazy" fetchpriority="low" decoding="async" data-parallax="0.1"
                alt="L'entrée de la maison, encadrée de plantes en pots de terre cuite."></div>
         </figure>
         <figure class="maison__photo maison__photo--c" data-reveal="clip">
-          <div class="cadre"><img src="img/escalier.jpg" width="1024" height="681" loading="lazy" decoding="async" data-parallax="0.06"
+          <div class="cadre"><img src="img/escalier.jpg" width="1024" height="681" loading="lazy" fetchpriority="low" decoding="async" data-parallax="0.06"
                alt="Escalier blanc aux marches de bois, avec deux plantes sur le palier."></div>
         </figure>
 
@@ -298,6 +308,10 @@
           <h2 id="reserver-titre" class="reserver__titre" data-split>Réservez en direct</h2>
           <p data-reveal="up">Vos dates, votre chambre, vos coordonnées. Nous vous répondons pour confirmer.</p>
           <p class="reserver__note" data-reveal="up">Paiement en espèces sur place.</p>
+          <p class="reserver__tel" data-reveal="up">Vous préférez appeler ?<br>
+            <a class="reserver__numero" href="tel:+212682094620">06 82 09 46 20</a><br>
+            <a class="lien" href="https://wa.me/212682094620" target="_blank" rel="noopener">Écrire sur WhatsApp<span class="sr-only"> (nouvel onglet)</span></a>
+          </p>
         </div>
 
         <form class="resa" id="resa" novalidate data-reveal="up">
@@ -376,6 +390,12 @@
             <p class="resa__erreur" id="err-accord" hidden>Cochez cette case pour continuer.</p>
           </div>
 
+          <!-- champ piège anti-robots : invisible et ignoré par les visiteurs -->
+          <div class="resa__piege" aria-hidden="true">
+            <label for="f-site">Site web</label>
+            <input id="f-site" name="site_web" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
           <div class="resa__total" id="resa-total" aria-live="polite"></div>
 
           <button class="btn resa__envoi" type="submit"><span class="btn-shine">Envoyer ma demande</span></button>
@@ -394,7 +414,9 @@
       </div>
       <div class="pied__col">
         <h2 class="pied__titre">Contact</h2>
-        <p>Téléphone / WhatsApp : [À COMPLÉTER]<br>E-mail : [À COMPLÉTER]<br>Réseaux sociaux : [À COMPLÉTER]</p>
+        <p>Réservations : <a href="tel:+212682094620">06 82 09 46 20</a><br>
+           <a href="https://wa.me/212682094620" target="_blank" rel="noopener">Écrire sur WhatsApp<span class="sr-only"> (nouvel onglet)</span></a><br>
+           E-mail : [À COMPLÉTER]<br>Réseaux sociaux : [À COMPLÉTER]</p>
       </div>
       <nav class="pied__col" aria-label="Plan de la page">
         <h2 class="pied__titre">Sur cette page</h2>
@@ -415,7 +437,7 @@
     </div>
   </footer>
 
-  <script src="data.js?v=4" defer></script>
-  <script src="main.js?v=4" defer></script>
+  <script src="data.js?v=5" defer></script>
+  <script src="main.js?v=7" defer></script>
 </body>
 </html>

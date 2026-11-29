@@ -23,12 +23,21 @@ window.RAYAN = {
   reservations: [
   ],
 
-  /* Où envoyer les demandes. Laisser vide tant que ce n'est pas décidé.
+  /* BACKEND SUPABASE (recommandé) : voir supabase/GUIDE.md.
+     Une fois rempli, les tarifs et les dates prises viennent de la base
+     (gérés depuis admin.html) et remplacent « chambres » et « reservations » ci-dessus.
+     La clé « anon » est publique par conception : la sécurité est assurée par la base. */
+  supabase: {
+    url: "",       // ex. "https://abcdefgh.supabase.co"
+    cleAnon: ""    // Settings > API > Project API keys > anon public
+  },
+
+  /* Sans Supabase : où envoyer les demandes. Laisser vide tant que ce n'est pas décidé.
      endpoint : adresse d'un service de formulaire (Formspree, Web3Forms…)
                 ou d'un futur serveur de réservation / paiement.
      whatsapp : numéro au format international sans + ni espaces, ex. 2126XXXXXXXX */
   envoi: {
     endpoint: "",
-    whatsapp: ""
+    whatsapp: "212682094620"   // 06 82 09 46 20
   }
 };
